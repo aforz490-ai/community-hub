@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Hub — Хаб Авторских Каналов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #0f172a;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --gold: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        header {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.3;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .admin-btn {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .admin-btn:active {
+            transform: scale(0.95);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .nav-tab {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-tab.active {
+            background: var(--accent);
+            color: var(--bg-main);
+            border-color: var(--accent);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .channels-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .channel-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .channel-info h3 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .channel-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .channel-link {
+            background: var(--accent);
+            color: var(--bg-main);
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .channel-link:hover {
+            opacity: 0.9;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        input, textarea {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            width: 100%;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .btn {
+            background: var(--accent);
+            color: var(--bg-main);
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn:active {
+            opacity: 0.9;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-admin { background: rgba(245, 158, 11, 0.15); color: var(--gold); }
+        .badge-mod { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Шапка -->
+        <header>
+            <div class="header-top">
+                <div>
+                    <h1>Хаб Авторских Каналов</h1>
+                    <span class="subtitle">Экосистема роста, рейтингов и баттлов</span>
+                </div>
+                <button class="admin-btn" id="openAdminModalBtn">
+                    ⚙ Управление
+                </button>
+            </div>
+            
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="about">О проекте</button>
+                <button class="nav-tab" data-tab="catalog">Каталог авторов</button>
+                <button class="nav-tab" data-tab="cabinet">Мой профиль</button>
+            </div>
+        </header>
+
+        <!-- Вкладка: О проекте -->
+        <div class="tab-content" id="tab-about">
+            <div class="card">
+                <div class="section-title">🌟 Добро пожаловать</div>
+                <p style="font-size: 14px; color: var(--text-muted); line-height: 1.5;">
+                    Это единое пространство для авторов Telegram-каналов. Здесь вы можете заявить о своем проекте, участвовать в рейтингах, находить единомышленников и прокачивать свой контент.
+                </p>
+            </div>
+        </div>
+
+        <!-- Вкладка: Каталог авторов -->
+        <div class="tab-content hidden" id="tab-catalog">
+            <div class="card">
+                <div class="section-title">📚 Список каналов</div>
+                <div class="channels-list" id="publicChannelsList">
+                    <div class="channel-item">
+                        <div class="channel-info">
+                            <h3>Вкусный Вечер</h3>
+                            <p>Кулинария и рецепты</p>
+                        </div>
+                        <a href="#" class="channel-link">Перейти</a>
+                    </div>
+                    <div class="channel-item">
+                        <div class="channel-info">
+                            <h3>Цифровой Холст</h3>
+                            <p>Дизайн и ИИ-технологии</p>
+                        </div>
+                        <a href="#" class="channel-link">Перейти</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка: Личный кабинет автора -->
+        <div class="tab-content hidden" id="tab-cabinet">
+            <div class="card">
+                <div class="section-title">🔑 Личный кабинет автора</div>
+                <p style="font-size: 13px; color: var(--text-muted);">
+                    Введите персональный код доступа, выданный администратором, чтобы редактировать свою карточку.
+                </p>
+                <div class="form-group">
+                    <label>Код доступа</label>
+                    <input type="password" id="authorCodeInput" placeholder="Введите ваш код доступа">
+                </div>
+                <button class="btn" id="authorLoginBtn">Войти в свой профиль</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно входа администратора/модератора -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">🔐 Вход в панель управления</span>
+                <button class="close-modal" id="closeAdminModalBtn">&times;</button>
+            </div>
+            <p style="font-size: 13px; color: var(--text-muted);">
+                Введите пароль администратора или модератора для доступа к управлению.
+            </p>
+            <div class="form-group">
+                <input type="password" id="adminPasswordInput" placeholder="Введите пароль доступа">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn" style="background: var(--bg-input); border: 1px solid var(--border); flex: 1;" id="cancelAdminBtn">Отмена</button>
+                <button class="btn" style="flex: 1;" id="submitAdminBtn">Войти</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель управления -->
+    <div class="modal-overlay" id="adminDashboardModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title" id="dashboardTitle">Панель управления</span>
+                <button class="close-modal" id="closeDashboardBtn">&times;</button>
+            </div>
+            <div id="adminPanelContent" style="display: flex; flex-direction: column; gap: 12px;"></div>
+        </div>
+    </div>
+
+    <script>
+        const tabs = document.querySelectorAll('.nav-tab');
+        const contents = document.querySelectorAll('.tab-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                contents.forEach(c => c.classList.add('hidden'));
+                
+                tab.classList.add('active');
+                const target = document.getElementById('tab-' + tab.getAttribute('data-tab'));
+                if (target) target.classList.remove('hidden');
+            });
+        });
+
+        const adminModal = document.getElementById('adminModal');
+        const openAdminModalBtn = document.getElementById('openAdminModalBtn');
+        const closeAdminModalBtn = document.getElementById('closeAdminModalBtn');
+        const cancelAdminBtn = document.getElementById('cancelAdminBtn');
+        const submitAdminBtn = document.getElementById('submitAdminBtn');
+        const adminPasswordInput = document.getElementById('adminPasswordInput');
+
+        const adminDashboardModal = document.getElementById('adminDashboardModal');
+        const closeDashboardBtn = document.getElementById('closeDashboardBtn');
+        const adminPanelContent = document.getElementById('adminPanelContent');
+        const dashboardTitle = document.getElementById('dashboardTitle');
+
+        openAdminModalBtn.addEventListener('click', () => {
+            adminModal.classList.add('open');
+            adminPasswordInput.value = '';
+        });
+
+        const closeModalFunc = () => {
+            adminModal.classList.remove('open');
+            adminDashboardModal.classList.remove('open');
+        };
+
+        closeAdminModalBtn.addEventListener('click', closeModalFunc);
+        cancelAdminBtn.addEventListener('click', closeModalFunc);
+        closeDashboardBtn.addEventListener('click', closeModalFunc);
+
+        submitAdminBtn.addEventListener('click', () => {
+            const pass = adminPasswordInput.value.trim();
+            
+            const MAIN_ADMIN_PASS = "M@K$m&@";
+            const MODERATOR_PASS = "MOD-2026";
+
+            if (pass === MAIN_ADMIN_PASS) {
+                adminModal.classList.remove('open');
+                openDashboard('main');
+            } else if (pass === MODERATOR_PASS) {
+                adminModal.classList.remove('open');
+                openDashboard('mod');
+            } else {
+                alert("Неверный пароль доступа!");
+            }
+        });
+
+        function openDashboard(role) {
+            adminDashboardModal.classList.add('open');
+            adminPanelContent.innerHTML = '';
+
+            if (role === 'main') {
+                dashboardTitle.innerHTML = '👑 Главный Администратор';
+                adminPanelContent.innerHTML = `
+                    <span class="badge badge-admin">Полный доступ к системе</span>
+                    <p style="font-size: 13px; color: var(--text-muted);">Управление настройками и списком каналов.</p>
+                    <div class="form-group">
+                        <label>Добавить новый канал</label>
+                        <input type="text" placeholder="Название канала">
+                    </div>
+                    <div class="form-group">
+                        <input type="text" placeholder="Ссылка на канал (@username)">
+                    </div>
+                    <button class="btn">Добавить канал в хаб</button>
+                `;
+            } else {
+                dashboardTitle.innerHTML = '🛡 Модератор';
+                adminPanelContent.innerHTML = `
+                    <span class="badge badge-mod">Ограниченный доступ</span>
+                    <p style="font-size: 13px; color: var(--text-muted);">Панель модерации контента.</p>
+                    <div class="form-group">
+                        <label>Проверить новые заявки</label>
+                        <p style="font-size: 12px; color: var(--success);">Новых заявок на проверку нет.</p>
+                    </div>
+                `;
+            }
+        }
+
+        document.getElementById('authorLoginBtn').addEventListener('click', () => {
+            const code = document.getElementById('authorCodeInput').value.trim();
+            if (!code) {
+                alert("Пожалуйста, введите код доступа.");
+                return;
+            }
+            if (code === "AUTH-1001" || code === "AUTH-1002") {
+                alert("Успешный вход в личный кабинет автора!");
+            } else {
+                alert("Неверный код доступа. Обратитесь к администратору.");
+            }
+        });
+    </script>
+</body>
+</html>
