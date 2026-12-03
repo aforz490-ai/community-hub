@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Hub — Хаб Авторских Каналов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #07090e;
+            --bg-card: rgba(18, 24, 38, 0.75);
+            --bg-input: rgba(10, 14, 23, 0.85);
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --danger: #f43f5e;
+            --success: #10b981;
+            --gold: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Верхняя плашка кастомизации темы */
+        .theme-bar {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .theme-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .theme-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .theme-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        /* Шапка */
+        header {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 30%, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+
+        .nav-tab {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-tab.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.3px;
+        }
+
+        /* Дашборд статистики на главной */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .stat-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+        }
+        .stat-num {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--accent);
+            margin-top: 4px;
+        }
+        .stat-lbl {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Сетка каталога */
+        .channels-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .channel-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .channel-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .channel-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .channel-avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+            background: var(--border);
+        }
+
+        .channel-info {
+            flex: 1;
+        }
+
+        .channel-name-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .channel-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .channel-rank-badge {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(251, 191, 36, 0.15);
+            color: var(--gold);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .channel-theme {
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .channel-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .channel-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .status-badge {
+            font-size: 11px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .status-free { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .status-busy { background: rgba(244, 63, 94, 0.15); color: var(--danger); border: 1px solid rgba(244, 63, 94, 0.3); }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        input, textarea, select {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            padding: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .hidden { display: none !important; }
+
+        .timer-box {
+            background: var(--bg-input);
+            border: 1px solid var(--accent);
+            border-radius: 18px;
+            padding: 18px;
+            text-align: center;
+            box-shadow: inset 0 0 15px var(--accent-glow);
+        }
+        .timer-digits {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--accent);
+            margin-top: 6px;
+            letter-spacing: 1px;
+        }
+
+        /* Правила — аккордеоны */
+        .rule-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .rule-item b {
+            color: var(--text-main);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Toast уведомление */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--accent);
+            color: var(--text-main);
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+        }
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <div class="container">
+        <!-- Верхняя плашка кастомизации темы -->
+        <div class="theme-bar">
+            <span>🎨 Оформление</span>
+            <div class="theme-buttons">
+                <button class="theme-btn active" onclick="setTheme('dark')">Неон</button>
+                <button class="theme-btn" onclick="setTheme('light')">Светлая</button>
+                <button class="theme-btn" onclick="setTheme('cyber')">Кибер</button>
+            </div>
+        </div>
+
+        <!-- Шапка и навигация -->
+        <header>
+            <div>
+                <h1 id="siteHeaderTitle">Community Hub</h1>
+                <span class="subtitle" id="siteHeaderSub">Экосистема авторских каналов нового поколения</span>
+            </div>
+            
+            <div class="nav-tabs" id="navTabsContainer">
+                <button class="nav-tab active" data-tab="home">Главная</button>
+                <button class="nav-tab" data-tab="catalog">Каталог авторов</button>
+                <button class="nav-tab" data-tab="calendar">Календарь</button>
+                <button class="nav-tab" data-tab="auth">Личный кабинет</button>
+                <button class="nav-tab" data-tab="rules">Правила</button>
+                <button class="nav-tab" data-tab="propose">Предложить ивент</button>
+                <!-- Скрытые вкладки -->
+                <button class="nav-tab hidden" data-tab="moderator" id="modTabBtn">Модерация</button>
+                <button class="nav-tab hidden" data-tab="admin" id="adminTabBtn">Админ-панель</button>
+                <button class="nav-tab hidden" data-tab="author" id="authorTabBtn">Мой профиль</button>
+            </div>
+        </header>
+
+        <!-- 1. Главная -->
+        <div class="tab-content" id="tab-home">
+            <div class="card">
+                <div class="section-title">✨ Добро пожаловать на главную арену</div>
+                <p style="font-size: 14px; color: var(--text-muted); line-height: 1.5;" id="homeWelcomeText">
+                    Единое эксклюзивное пространство для авторов Telegram-каналов. Участвуйте в баттлах, находите партнеров, следите за статусами и развивайте свои медиапроекты в честной экосистеме.
+                </p>
+            </div>
+
+            <!-- Живая статистика -->
+            <div class="card">
+                <div class="section-title">📊 Статистика хаба в реальном времени</div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-lbl">Авторов в каталоге</div>
+                        <div class="stat-num" id="statAuthors">24+</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-lbl">Проведено баттлов</div>
+                        <div class="stat-num" id="statBattles">12</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-lbl">Разыграно призов</div>
+                        <div class="stat-num" id="statPrizes">45+</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-lbl">Защита от ботов</div>
+                        <div class="stat-num">100%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">🚀 Как это работает?</div>
+                <div style="font-size: 13px; color: var(--text-muted); display: flex; flex-direction: column; gap: 10px;">
+                    <div><b>1. Изучай каталог:</b> Находи интересные каналы, проверяй их актуальный статус и знакомься с авторами.</div>
+                    <div><b>2. Поддерживай лучших:</b> Голосуй за фаворитов и ставь лайки в турнирной таблице.</div>
+                    <div><b>3. Участвуй в движе:</b> Следи за календарем и заявляй свои проекты на масштабные баттлы.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Каталог авторов -->
+        <div class="tab-content hidden" id="tab-catalog">
+            <div class="card">
+                <div class="section-title">🏆 Подиум лидеров сезона</div>
+                <div style="font-size: 13px; color: var(--text-muted);">Топ-каналы месяца удерживают вершины рейтинга благодаря активности и поддержке аудитории.</div>
+            </div>
+            <div class="card">
+                <div class="section-title">📂 Все авторы и каналы</div>
+                <div class="form-group" style="margin-bottom: 4px;">
+                    <input type="text" id="searchInput" placeholder="🔍 Поиск по названию или тематике..." oninput="filterCatalog()">
+                </div>
+                <div class="channels-grid" id="publicCatalogGrid"></div>
+            </div>
+        </div>
+
+        <!-- 3. Календарь -->
+        <div class="tab-content hidden" id="tab-calendar">
+            <div class="card">
+                <div class="section-title">⏳ Ближайшее событие</div>
+                <div class="timer-box">
+                    <span id="nextEventTitle">До старта грандиозного баттла каналов:</span>
+                    <div class="timer-digits">02 дн : 14 ч : 32 мин</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="section-title">📅 Расписание и архив</div>
+                <p style="font-size: 13px; color: var(--text-muted);">Здесь публикуются все запланированные ивенты, конкурсы, а также архив завершенных соревнований с именами победителей.</p>
+            </div>
+        </div>
+
+        <!-- 4. Авторизация -->
+        <div class="tab-content hidden" id="tab-auth">
+            <div class="card">
+                <div class="section-title">🔑 Вход в личный кабинет</div>
+                <p style="font-size: 13px; color: var(--text-muted);">Введите ваш персональный спец-код (или мастер-код администратора/модератора).</p>
+                <div class="form-group">
+                    <label>Ваш код доступа / спец-код</label>
+                    <input type="password" id="universalLoginInput" placeholder="Введите секретный код...">
+                </div>
+                <button class="btn" id="universalLoginBtn">Войти в систему</button>
+            </div>
+        </div>
+
+        <!-- 5. Правила -->
+        <div class="tab-content hidden" id="tab-rules">
+            <div class="card">
+                <div class="section-title">📜 Официальный регламент хаба</div>
+                <div class="rule-item">
+                    <b>1. Общие правила поведения</b>
+                    Уважительное общение между участниками, зрителями и администрацией. Категорически запрещены токсичность, оскорбления и спам.
+                </div>
+                <div class="rule-item">
+                    <b>2. Честная игра и защита от накруток</b>
+                    Строжайший запрет на покупку голосов, использование ботов, буксов и искусственное завышение лайков. 
+                    <i>Санкции:</i> Обнуление результатов при первом нарушении, бан и аннулирование спец-кода при повторном.
+                </div>
+                <div class="rule-item">
+                    <b>3. Регламент ивентов и конкурсов</b>
+                    Все условия объявленных розыгрышей и баттлов должны выполняться авторами честно и в срок. Запрещены фейковые конкурсы без призов.
+                </div>
+                <div class="rule-item">
+                    <b>4. Дисциплина статусов занятости</b>
+                    Авторы обязаны вовремя обновлять свой статус («Свободен» / «Занят»). Систематический игнор заявок при статусе «Свободен» карается предупреждением.
+                </div>
+                <div class="rule-item">
+                    <b>5. Безопасность спец-кодов</b>
+                    Персональный код доступа запрещено передавать третьим лицам. Вся ответственность за действия под вашим кодом лежит на владельце канала.
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Модерация -->
+        <div class="tab-content hidden" id="tab-moderator">
+            <div class="card">
+                <div class="section-title">🛡 Панель модератора</div>
+                <p style="font-size: 13px; color: var(--text-muted);">Оперативный контроль активности участников и проверка заявок.</p>
+                <div style="font-size: 12px; color: var(--success); background: var(--bg-input); padding: 12px; border-radius: 12px; border: 1px solid var(--border);">
+                    ✓ Все действия авторов стабильны. Подозрительной активности не обнаружено.
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. Администратор + Встроенный редактор -->
+        <div class="tab-content hidden" id="tab-admin">
+            <div class="card">
+                <div class="section-title">👑 Панель Администратора и CMS-редактор</div>
+                <p style="font-size: 13px; color: var(--text-muted);">Полный контроль экосистемы и быстрое редактирование сайта на лету.</p>
+                
+                <div class="form-group">
+                    <label>✏️ Редактировать заголовок сайта</label>
+                    <input type="text" id="editHeaderTitleInput" value="Community Hub">
+                </div>
+                <div class="form-group">
+                    <label>✏️ Редактировать слоган</label>
+                    <input type="text" id="editHeaderSubInput" value="Экосистема авторских каналов нового поколения">
+                </div>
+                <button class="btn" onclick="saveSiteTexts()">Сохранить тексты сайта</button>
+
+                <hr style="border-color: var(--border); margin: 4px 0;">
+
+                <div class="form-group">
+                    <label>🏆 Конструктор званий</label>
+                    <input type="text" id="newRankTitle" placeholder="Например: Мастер Контента">
+                    <button class="btn" onclick="createRank()">Создать звание</button>
+                </div>
+
+                <div class="form-group" style="margin-top: 6px;">
+                    <label>👤 Создать автора и выдать спец-код</label>
+                    <input type="text" id="newAuthorName" placeholder="Название канала">
+                    <input type="text" id="newAuthorCode" placeholder="Спец-код (например: AUTH-777)">
+                    <button class="btn" onclick="addNewAuthorFromAdmin()">Зарегистрировать автора</button>
+                </div>
+
+                <hr style="border-color: var(--border); margin: 4px 0;">
+
+                <div class="form-group">
+                    <label>🛠 Резервная копия</label>
+                    <button class="btn" style="background: var(--success);" onclick="copySiteCode()">📋 Скопировать чистый код сайта</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. Личный кабинет Автора -->
+        <div class="tab-content hidden" id="tab-author">
+            <div class="card">
+                <div class="section-title">🎨 Управление моим профилем</div>
+                <div class="form-group">
+                    <label>Ссылка на вашу аватарку (фото)</label>
+                    <input type="text" id="editAvatar" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label>Название канала</label>
+                    <input type="text" id="editName" placeholder="Название">
+                </div>
+                <div class="form-group">
+                    <label>Тематика</label>
+                    <input type="text" id="editTheme" placeholder="Тема...">
+                </div>
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea id="editDesc" rows="2" placeholder="О канале..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Статус занятости</label>
+                    <select id="editStatus">
+                        <option value="Свободен для соревнований">Свободен для соревнований</option>
+                        <option value="Занят">Занят</option>
+                        <option value="Будет свободен с даты">Будет свободен с даты</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="saveAuthorProfile()">Сохранить изменения</button>
+            </div>
+        </div>
+
+        <!-- 9. Предложить ивент -->
+        <div class="tab-content hidden" id="tab-propose">
+            <div class="card">
+                <div class="section-title">💡 Предложить конкурс / баттл</div>
+                <div class="form-group">
+                    <label>Ваш Telegram / Канал</label>
+                    <input type="text" placeholder="@username">
+                </div>
+                <div class="form-group">
+                    <label>Суть предложения и условия</label>
+                    <textarea rows="3" placeholder="Опишите вашу концепцию и призы..."></textarea>
+                </div>
+                <button class="btn" onclick="showToast('Заявка успешно отправлена на модерацию!')">Отправить предложение</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление -->
+    <div id="toast">Уведомление</div>
+
+    <script>
+        let authorsData = [
+            { id: 'AUTH-1001', name: 'Вкусный Вечер', theme: 'Кулинария', desc: 'Рецепты со всего мира', avatar: 'https://images.unsplash.com/photo-1543353071-873f17a7a08b?w=150', rank: 'TOP #1', wins: 5, giveaways: 12, likes: 342, status: 'Свободен для соревнований' },
+            { id: 'AUTH-1002', name: 'Цифровой Холст', theme: 'Дизайн и ИИ', desc: 'Нейросети и цифровой арт', avatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150', rank: 'TOP #2', wins: 3, giveaways: 8, likes: 289, status: 'Занят' }
+        ];
+
+        let currentActiveAuthorId = null;
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.innerText = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function setTheme(themeName) {
+            document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const root = document.documentElement;
+            if (themeName === 'light') {
+                root.style.setProperty('--bg-main', '#f1f5f9');
+                root.style.setProperty('--bg-card', 'rgba(255, 255, 255, 0.85)');
+                root.style.setProperty('--bg-input', '#f8fafc');
+                root.style.setProperty('--accent', '#4f46e5');
+                root.style.setProperty('--accent-glow', 'rgba(79, 70, 229, 0.2)');
+                root.style.setProperty('--text-main', '#0f172a');
+                root.style.setProperty('--text-muted', '#64748b');
+                root.style.setProperty('--border', '#cbd5e1');
+            } else if (themeName === 'cyber') {
+                root.style.setProperty('--bg-main', '#050505');
+                root.style.setProperty('--bg-card', 'rgba(15, 15, 15, 0.9)');
+                root.style.setProperty('--bg-input', '#111');
+                root.style.setProperty('--accent', '#06b6d4');
+                root.style.setProperty('--accent-glow', 'rgba(6, 182, 212, 0.4)');
+                root.style.setProperty('--text-main', '#fff');
+                root.style.setProperty('--text-muted', '#a1a1aa');
+                root.style.setProperty('--border', 'rgba(6, 182, 212, 0.2)');
+            } else {
+                root.style.setProperty('--bg-main', '#07090e');
+                root.style.setProperty('--bg-card', 'rgba(18, 24, 38, 0.75)');
+                root.style.setProperty('--bg-input', 'rgba(10, 14, 23, 0.85)');
+                root.style.setProperty('--accent', '#6366f1');
+                root.style.setProperty('--accent-glow', 'rgba(99, 102, 241, 0.4)');
+                root.style.setProperty('--text-main', '#f8fafc');
+                root.style.setProperty('--text-muted', '#94a3b8');
+                root.style.setProperty('--border', 'rgba(255, 255, 255, 0.08)');
+            }
+        }
+
+        const tabs = document.querySelectorAll('.nav-tab');
+        const contents = document.querySelectorAll('.tab-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                contents.forEach(c => c.classList.add('hidden'));
+                
+                tab.classList.add('active');
+                const target = document.getElementById('tab-' + tab.getAttribute('data-tab'));
+                if (target) target.classList.remove('hidden');
+                if (tab.getAttribute('data-tab') === 'catalog') renderCatalog();
+            });
+        });
+
+        function renderCatalog(filterText = '') {
+            const grid = document.getElementById('publicCatalogGrid');
+            grid.innerHTML = '';
+            
+            const filtered = authorsData.filter(a => 
+                a.name.toLowerCase().includes(filterText.toLowerCase()) || 
+                a.theme.toLowerCase().includes(filterText.toLowerCase())
+            );
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div style="font-size: 13px; color: var(--text-muted); text-align: center; padding: 20px;">Ничего не найдено</div>';
+                return;
+            }
+
+            filtered.forEach((author) => {
+                const originalIndex = authorsData.indexOf(author);
+                const statusClass = author.status.includes('Свободен') ? 'status-free' : 'status-busy';
+                grid.innerHTML += `
+                    <div class="channel-card">
+                        <div class="channel-top">
+                            <img src="${author.avatar}" class="channel-avatar" alt="avatar">
+                            <div class="channel-info">
+                                <div class="channel-name-row">
+                                    <span class="channel-name">${author.name}</span>
+                                    <span class="channel-rank-badge">${author.rank || 'Участник'}</span>
+                                </div>
+                                <span class="channel-theme">${author.theme}</span>
+                            </div>
+                        </div>
+                        <div class="channel-desc">${author.desc}</div>
+                        <div class="channel-stats">
+                            <div>🏆 Побед: <b>${author.wins}</b></div>
+                            <div>🎁 Розыгрышей: <b>${author.giveaways}</b></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+                            <span class="status-badge ${statusClass}">${author.status}</span>
+                            <button class="btn" style="padding: 6px 14px; font-size: 12px;" onclick="likeAuthor(${originalIndex})">❤️ ${author.likes}</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filterCatalog() {
+            const query = document.getElementById('searchInput').value;
+            renderCatalog(query);
+        }
+
+        function likeAuthor(index) {
+            authorsData[index].likes++;
+            renderCatalog(document.getElementById('searchInput').value);
+        }
+
+        document.getElementById('universalLoginBtn').addEventListener('click', () => {
+            const val = document.getElementById('universalLoginInput').value.trim();
+            
+            const ADMIN_CODE = "k9#mP$7vX!q2L%z8";
+            const MOD_CODE = "MOD-2026";
+
+            if (val === ADMIN_CODE) {
+                document.getElementById('adminTabBtn').classList.remove('hidden');
+                switchTab('admin');
+                showToast("Успешный вход в Административную панель!");
+            } else if (val === MOD_CODE) {
+                document.getElementById('modTabBtn').classList.remove('hidden');
+                switchTab('moderator');
+                showToast("Успешный вход в Модерацию!");
+            } else {
+                const found = authorsData.find(a => a.id === val);
+                if (found) {
+                    currentActiveAuthorId = found.id;
+                    document.getElementById('authorTabBtn').classList.remove('hidden');
+                    loadAuthorCabinet(found);
+                    switchTab('author');
+                    showToast("Вход в личный кабинет автора выполнен!");
+                } else {
+                    showToast("Неверный спец-код доступа!");
+                }
+            }
+        });
+
+        function switchTab(tabName) {
+            tabs.forEach(t => t.classList.remove('active'));
+            contents.forEach(c => c.classList.add('hidden'));
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+        }
+
+        function loadAuthorCabinet(author) {
+            document.getElementById('editAvatar').value = author.avatar;
+            document.getElementById('editName').value = author.name;
+            document.getElementById('editTheme').value = author.theme;
+            document.getElementById('editDesc').value = author.desc;
+            document.getElementById('editStatus').value = author.status;
+        }
+
+        function saveAuthorProfile() {
+            if (!currentActiveAuthorId) return;
+            const author = authorsData.find(a => a.id === currentActiveAuthorId);
+            if (author) {
+                author.avatar = document.getElementById('editAvatar').value;
+                author.name = document.getElementById('editName').value;
+                author.theme = document.getElementById('editTheme').value;
+                author.desc = document.getElementById('editDesc').value;
+                author.status = document.getElementById('editStatus').value;
+                showToast("Профиль успешно обновлен!");
+                renderCatalog();
+            }
+        }
+
+        // Функции администратора и редактора
+        function saveSiteTexts() {
+            const newTitle = document.getElementById('editHeaderTitleInput').value.trim();
+            const newSub = document.getElementById('editHeaderSubInput').value.trim();
+            if (newTitle) {
+                document.getElementById('siteHeaderTitle').innerText = newTitle;
+                document.getElementById('siteHeaderSub').innerText = newSub;
+                showToast("Тексты сайта успешно обновлены!");
+            }
+        }
+
+        function createRank() {
+            const rankName = document.getElementById('newRankTitle').value.trim();
+            if (rankName) {
+                showToast(`Звание "${rankName}" создано!`);
+                document.getElementById('newRankTitle').value = '';
+            }
+        }
+
+        function addNewAuthorFromAdmin() {
+            const name = document.getElementById('newAuthorName').value.trim();
+            const code = document.getElementById('newAuthorCode').value.trim();
+            if (name && code) {
+                authorsData.push({
+                    id: code,
+                    name: name,
+                    theme: 'Новый канал',
+                    desc: 'Описание заполняется автором',
+                    avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
+                    rank: 'Участник',
+                    wins: 0,
+                    giveaways: 0,
+                    likes: 0,
+                    status: 'Свободен для соревнований'
+                });
+                showToast(`Автор "${name}" создан! Код: ${code}`);
+                document.getElementById('newAuthorName').value = '';
+                document.getElementById('newAuthorCode').value = '';
+                renderCatalog();
+                document.getElementById('statAuthors').innerText = authorsData.length + '+';
+            } else {
+                showToast("Заполните название и спец-код!");
+            }
+        }
+
+        function copySiteCode() {
+            const fullCode = document.documentElement.outerHTML;
+            navigator.clipboard.writeText(fullCode).then(() => {
+                showToast("Код сайта скопирован в буфер обмена!");
+            }).catch(() => {
+                showToast("Ошибка копирования.");
+            });
+        }
+
+        renderCatalog();
+    </script>
+</body>
+</html>
